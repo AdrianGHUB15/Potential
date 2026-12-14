@@ -666,52 +666,6 @@ int SEE(board *pos, uint16_t move, int threshold) {
     return pos->side != colour;
 }
 
-uint8_t isMaterialDraw(board *pos) {
-    // early exit: pawns, rooks or queens on the board
-    if (pos->bitboards[P] | pos->bitboards[p] |
-        pos->bitboards[R] | pos->bitboards[r] |
-        pos->bitboards[Q] | pos->bitboards[q]) {
-        return 0;
-    }
-
-    // only kings, knights and bishops remain
-    uint8_t piece_count = countBits(pos->occupancies[both]);
-
-    // KvK, KNvK, KBvK
-    if (piece_count < 4) {
-        return 1;
-    }
-
-    if (piece_count != 4) {
-        return 0;
-    }
-
-    // piece_count == 4: side to move has only 1 minor piece -> draw
-    // covers KNvKN, KBvKB, KBvKN, KNvKB
-    U64 our_minor = pos->side == white
-        ? (pos->bitboards[N] | pos->bitboards[B])
-        : (pos->bitboards[n] | pos->bitboards[b]);
-    if (countBits(our_minor) == 1) {
-        return 1;
-    }
-
-    U64 all_bishops = pos->bitboards[B] | pos->bitboards[b];
-    U64 all_knights = pos->bitboards[N] | pos->bitboards[n];
-
-    // KNNvK
-    if (!all_bishops) {
-        return 1;
-    }
-
-    // KBNvK: checkmate is possible
-    if (all_knights) {
-        return 0;
-    }
-
-    // KBBvK: draw only if both bishops are on the same color
-    return !(all_bishops & LIGHT_SQUARES) || !(all_bishops & ~LIGHT_SQUARES);
-}
-
 void scaleTime(my_time* time, uint8_t bestMoveStability, uint8_t evalStability, uint16_t move, double complexity, ThreadData *t) {
     double bestMoveScale[5] = {TM_BEST_MOVE_SCALE_0, TM_BEST_MOVE_SCALE_1, TM_BEST_MOVE_SCALE_2, TM_BEST_MOVE_SCALE_3, TM_BEST_MOVE_SCALE_4};
     double evalScale[5] = {TM_EVAL_SCALE_0, TM_EVAL_SCALE_1, TM_EVAL_SCALE_2, TM_EVAL_SCALE_3, TM_EVAL_SCALE_4};
@@ -999,7 +953,7 @@ int negamax(int alpha, int beta, int depth, ThreadData *t, my_time* time, Search
     }
 
     if (!rootNode) {
-        if (isRepetition(pos) || isMaterialDraw(pos)) {
+        if (isRepetition(pos)) {
             return get_draw_score(t);
         }        
 

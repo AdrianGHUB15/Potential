@@ -132,6 +132,9 @@
   TUNE_INT LMP_HIST_LIMIT_POS = 6216;
   TUNE_INT LMP_HIST_MULT = 261;
   TUNE_INT LMP_HIST_DIVISOR = 17409;
+  TUNE_INT qsLMPcount = 5;
+  TUNE_INT qsLMPmult = 10000;
+  TUNE_INT qsLMPdivisor = 10000;
 
 /*╔═════════════╗
   ║   Probcut   ║
@@ -858,6 +861,10 @@ int quiescence(int alpha, int beta, ThreadData *t, my_time* time, SearchStack *s
         uint16_t move = moveList->moves[count];
 
         if (bestScore > -mateFound) {
+            if (count > (qsLMPcount * qsLMPmult / qsLMPdivisor)) {
+                continue;
+            }
+
             if (!SEE(position, move, QS_SEE_THRESHOLD)) {
                 continue;
             }

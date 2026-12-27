@@ -831,17 +831,8 @@ int quiescence(int alpha, int beta, ThreadData *t, my_time* time, SearchStack *s
 
     int move_scores[256];
 
-    const bool should_do_evasions =
-        !pvNode && tt_move && tt_flag != hashFlagBeta && !isTactical(tt_move);
-
-    // generate moves
-    if (should_do_evasions) {
-        legal_move_generator(moveList, position);
-        init_move_scores(moveList, move_scores, 0, t, ss);
-    } else {
-        legal_noisy_generator(moveList, position);
-        init_quiescence_scores(moveList, move_scores, position);
-    }
+    legal_noisy_generator(moveList, position);
+    init_quiescence_scores(moveList, move_scores, position);
 
     int futilityValue = bestScore + 100;
 
